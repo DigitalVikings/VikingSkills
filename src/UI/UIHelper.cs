@@ -1,17 +1,15 @@
 using System;
-using System.IO;
-using System.Reflection;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using VikingLib.UI;
+using VikingLib.UI.Hub;
 using VikingSkills.Configuration;
 
 namespace VikingSkills.UI
 {
     public static class UIHelper
     {
-        private static TMP_FontAsset? _cachedFont;
-
         // Valheim-Brown / Norse Amber Color Palette
         public static readonly Color AmberGoldConduit = new Color(0.96f, 0.68f, 0.20f, 1.0f);
         public static readonly Color AmberGoldGlow = new Color(1.00f, 0.82f, 0.35f, 0.95f);
@@ -38,96 +36,19 @@ namespace VikingSkills.UI
 
         public static TMP_FontAsset? GetValheimFont()
         {
-            if (_cachedFont != null) return _cachedFont;
-
-            // 1. Try finding Averia or Norse font from loaded Resources
-            try
-            {
-                var fonts = Resources.FindObjectsOfTypeAll<TMP_FontAsset>();
-                if (fonts != null && fonts.Length > 0)
-                {
-                    // Prioritize Valheim's standard Averia fonts
-                    foreach (var f in fonts)
-                    {
-                        if (f != null && f.name.IndexOf("Averia", StringComparison.OrdinalIgnoreCase) >= 0)
-                        {
-                            _cachedFont = f;
-                            break;
-                        }
-                    }
-
-                    // Otherwise take any valid game font that is not LiberationSans
-                    if (_cachedFont == null)
-                    {
-                        foreach (var f in fonts)
-                        {
-                            if (f != null && !f.name.Contains("LiberationSans"))
-                            {
-                                _cachedFont = f;
-                                break;
-                            }
-                        }
-                    }
-
-                    if (_cachedFont == null && fonts.Length > 0)
-                    {
-                        _cachedFont = fonts[0];
-                    }
-                }
-            }
-            catch
-            {
-                // Fallback gracefully
-            }
-
-            // 2. Try getting font from vanilla SkillsDialog
-            if (_cachedFont == null && InventoryGui.instance != null && InventoryGui.instance.m_skillsDialog != null)
-            {
-                var totalText = InventoryGui.instance.m_skillsDialog.m_totalSkillText;
-                if (totalText != null && totalText.font != null)
-                {
-                    _cachedFont = totalText.font;
-                }
-            }
-
-            // 3. Fallback to any TMP_Text in InventoryGui
-            if (_cachedFont == null && InventoryGui.instance != null)
-            {
-                var tmp = InventoryGui.instance.GetComponentInChildren<TMP_Text>(true);
-                if (tmp != null && tmp.font != null)
-                {
-                    _cachedFont = tmp.font;
-                }
-            }
-
-            // Ensure TextMeshPro default fallback doesn't look for LiberationSans SDF
-            if (_cachedFont != null)
-            {
-                try
-                {
-                    if (TMP_Settings.defaultFontAsset == null)
-                    {
-                        TMP_Settings.defaultFontAsset = _cachedFont;
-                    }
-                }
-                catch
-                {
-                }
-            }
-
-            return _cachedFont;
+            return VikingHubTheme.GetValheimFont();
         }
 
         public static Sprite GetWhiteSprite()
         {
-            UITextureEngine.EnsureInitialized();
-            return UITextureEngine.WhitePixel;
+            VikingHubTheme.EnsureSpritesInitialized();
+            return VikingHubTheme.WhitePixel;
         }
 
         public static Sprite GetHeaderBanner()
         {
-            UITextureEngine.EnsureInitialized();
-            return UITextureEngine.HeaderBanner;
+            VikingHubTheme.EnsureSpritesInitialized();
+            return VikingHubTheme.HeaderBanner;
         }
 
         public static Sprite GetTabPlaque()
@@ -138,14 +59,14 @@ namespace VikingSkills.UI
 
         public static Sprite GetGlassPanel()
         {
-            UITextureEngine.EnsureInitialized();
-            return UITextureEngine.GlassPanel;
+            VikingHubTheme.EnsureSpritesInitialized();
+            return VikingHubTheme.GlassPanel;
         }
 
         public static Sprite GetGlassCard()
         {
-            UITextureEngine.EnsureInitialized();
-            return UITextureEngine.GlassCard;
+            VikingHubTheme.EnsureSpritesInitialized();
+            return VikingHubTheme.GlassCard;
         }
 
         public static Sprite GetSoftShadow()
@@ -208,50 +129,15 @@ namespace VikingSkills.UI
         {
             if (_cachedReturnArrow != null) return _cachedReturnArrow;
 
-            try
-            {
-                byte[]? data = null;
-                string pluginDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "";
-                string diskPath = Path.Combine(pluginDir, "assets", "ui", "runic_return_arrow.png");
-                if (File.Exists(diskPath))
-                {
-                    data = File.ReadAllBytes(diskPath);
-                }
-                else
-                {
-                    string currentDir = Directory.GetCurrentDirectory();
-                    string devPath = Path.Combine(currentDir, "assets", "ui", "runic_return_arrow.png");
-                    if (File.Exists(devPath))
-                    {
-                        data = File.ReadAllBytes(devPath);
-                    }
-                    else
-                    {
-                        var asm = Assembly.GetExecutingAssembly();
-                        using var stream = asm.GetManifestResourceStream("VikingSkills.assets.ui.runic_return_arrow.png");
-                        if (stream != null)
-                        {
-                            using var ms = new MemoryStream();
-                            stream.CopyTo(ms);
-                            data = ms.ToArray();
-                        }
-                    }
-                }
+            _cachedReturnArrow = AssetLoader.LoadSpriteFromDiskOrEmbedded(
+                typeof(UIHelper).Assembly,
+                "ui/runic_return_arrow",
+                "VikingSkills.assets",
+                pluginFolderName: "VikingSkills");
 
-                if (data != null && data.Length > 0)
-                {
-                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-                    if (tex.LoadImage(data))
-                    {
-                        tex.name = "RunicReturnArrow";
-                        _cachedReturnArrow = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
-                        return _cachedReturnArrow;
-                    }
-                }
-            }
-            catch (Exception ex)
+            if (_cachedReturnArrow != null)
             {
-                VikingSkillsPlugin.Log?.LogWarning($"[UIHelper] Failed loading runic return arrow asset: {ex.Message}");
+                return _cachedReturnArrow;
             }
 
             // Fallback to procedural texture
@@ -400,22 +286,7 @@ namespace VikingSkills.UI
         public static void PlaySfx(string sfxName)
         {
             if (!ModConfig.EnableAudioEffects.Value) return;
-
-            try
-            {
-                if (ZNetScene.instance != null && Player.m_localPlayer != null)
-                {
-                    var prefab = ZNetScene.instance.GetPrefab(sfxName);
-                    if (prefab != null)
-                    {
-                        UnityEngine.Object.Instantiate(prefab, Player.m_localPlayer.transform.position, Quaternion.identity);
-                    }
-                }
-            }
-            catch
-            {
-                // Ignore audio playback failures gracefully
-            }
+            VikingHubTheme.PlaySfx(sfxName);
         }
     }
 }

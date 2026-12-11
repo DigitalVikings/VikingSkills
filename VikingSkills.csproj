@@ -8,7 +8,7 @@
     <AssemblyName>VikingSkills</AssemblyName>
     <RootNamespace>VikingSkills</RootNamespace>
     <Product>VikingSkills</Product>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Authors>DigitalVikings</Authors>
     <LangVersion>11</LangVersion>
     <Nullable>enable</Nullable>
@@ -100,9 +100,10 @@
     </Reference>
   </ItemGroup>
 
-  <!-- Embedded UI and Keystone Assets -->
+  <!-- Embedded UI and Skill Icon Assets -->
   <ItemGroup>
-    <EmbeddedResource Include="assets\**\*.png" />
+    <EmbeddedResource Include="assets\hub_skills.png" />
+    <EmbeddedResource Include="assets\skills\*.png" />
   </ItemGroup>
 
   <!-- Automated Post-Build Deployment -->
@@ -111,10 +112,12 @@
     <ItemGroup>
       <DeployFiles Include="$(TargetPath)" />
       <DeployFiles Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
-      <AssetFiles Include="assets\**\*.*" />
+      <AssetFiles Include="assets\hub_skills.png" />
+      <SkillAssetFiles Include="assets\skills\*.png" />
     </ItemGroup>
     <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(DeployPath)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="@(AssetFiles)" DestinationFolder="$(DeployPath)\assets\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(AssetFiles)" DestinationFolder="$(DeployPath)\assets" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(SkillAssetFiles)" DestinationFolder="$(DeployPath)\assets\skills" SkipUnchangedFiles="true" />
     <Message Importance="High" Text="[VikingSkills] Deployed mod files and assets to $(DeployPath)" />
   </Target>
 

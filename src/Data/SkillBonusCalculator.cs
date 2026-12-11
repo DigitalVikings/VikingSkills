@@ -15,6 +15,21 @@ namespace VikingSkills.Data
             float lvl = Mathf.Clamp(level, 0f, 100f);
             int autoTens = Mathf.FloorToInt(lvl / 10f);
 
+            if (BodySkills.IsTenacity(skillType))
+            {
+                float hp = lvl * 0.30f;
+                bonuses.Add($"Max Health: +{hp:F1} HP");
+                return bonuses;
+            }
+
+            if (BodySkills.IsEndurance(skillType))
+            {
+                float regen = lvl * (5f / 18f);
+                bonuses.Add($"Stamina Regen: +{regen:F1}%");
+                bonuses.Add($"Carry Weight: +{lvl:F0}");
+                return bonuses;
+            }
+
             switch (skillType)
             {
                 case Skills.SkillType.Axes:

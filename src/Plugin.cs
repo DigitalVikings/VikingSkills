@@ -9,7 +9,7 @@ using VikingSkills.UI;
 namespace VikingSkills
 {
     [BepInPlugin(ModGuid, ModName, ModVersion)]
-    [BepInDependency("com.jotunn.jotunn", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(Jotunn.Main.ModGuid)]
     [BepInDependency(Compat.AugaCompat.AugaGuid1, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(Compat.AugaCompat.AugaGuid2, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(VikingLib.VikingLibPlugin.ModGuid, BepInDependency.DependencyFlags.HardDependency)]
@@ -17,7 +17,7 @@ namespace VikingSkills
     {
         public const string ModGuid = "com.digitalvikings.vikingskills";
         public const string ModName = "VikingSkills";
-        public const string ModVersion = "0.2.0";
+        public const string ModVersion = "0.3.0";
 
         internal static ManualLogSource Log = null!;
         private Harmony _harmony = null!;
@@ -43,6 +43,10 @@ namespace VikingSkills
                 Log.LogInfo("Vanilla skill scaling active alongside Keystones.");
             }
 
+            // Register native Body skills (Tenacity & Endurance)
+            Data.BodySkills.Init();
+            Keystones.KeystoneRegistry.RegisterBodyKeystones();
+
             // Initialize KeystoneStatAdapter & status effects
             Services.KeystoneStatAdapter.Init();
 
@@ -66,11 +70,8 @@ namespace VikingSkills
 
             Log.LogInfo($"{ModName} v{ModVersion} loaded successfully.");
 
-            // Listen for server synchronization events if Jotunn is active
-            if (BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey("com.jotunn.jotunn"))
-            {
-                HookJotunnSync();
-            }
+            // Listen for server synchronization events
+            HookJotunnSync();
         }
 
         private void OnModEnabledChanged(object sender, EventArgs args)
@@ -92,7 +93,6 @@ namespace VikingSkills
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private void HookJotunnSync()
         {
             Jotunn.Managers.SynchronizationManager.OnConfigurationSynchronized += (sender, args) =>

@@ -76,7 +76,8 @@ namespace VikingSkills.UI
                 SkillCategoryType.Defense,
                 SkillCategoryType.Magic,
                 SkillCategoryType.Mobility,
-                SkillCategoryType.Resources
+                SkillCategoryType.Resources,
+                SkillCategoryType.Body
             };
             for (int i = 0; i < orderedCats.Length; i++)
             {
@@ -165,6 +166,7 @@ namespace VikingSkills.UI
             AddCategoryChipIfDiscovered(filterBar, discoveredCategories, SkillCategoryType.Magic, "Magic", activeCat);
             AddCategoryChipIfDiscovered(filterBar, discoveredCategories, SkillCategoryType.Mobility, "Mobility", activeCat);
             AddCategoryChipIfDiscovered(filterBar, discoveredCategories, SkillCategoryType.Resources, "Resources", activeCat);
+            AddCategoryChipIfDiscovered(filterBar, discoveredCategories, SkillCategoryType.Body, "Body", activeCat);
 
             List<Skills.Skill> filtered = activeCat.HasValue
                 ? discovered.Where(s => SkillCategory.GetCategory(s.m_info.m_skill) == activeCat.Value).ToList()
@@ -220,9 +222,30 @@ namespace VikingSkills.UI
                 Second = masterScroll
             };
 
-            // Right Detail Pane: HeroHeader + row-aligned Keystone pairs (no bottom passives strip)
+            // Right Detail Pane: HeroHeader + optional Debug Controls + row-aligned Keystone pairs
             var detailScroll = new ScrollColumnNode { Id = "SkillsDetailScroll", ItemGap = 12f };
             detailScroll.Children.Add(BuildSkillHeroHeader(selectedSkill));
+            if (ModConfig.EnableDebugHubButtons != null && ModConfig.EnableDebugHubButtons.Value)
+            {
+                var controls = new BentoGridNode { Id = $"DebugControls_{selectedSkill.m_info.m_skill}", Columns = 4 };
+                controls.Items.Add(new ButtonNode("-20 Lv")
+                {
+                    OnClick = () => SetSkillLevelDebug(player, selectedSkill, Mathf.Max(0f, selectedSkill.m_level - 20f), ctx)
+                });
+                controls.Items.Add(new ButtonNode("+20 Lv")
+                {
+                    OnClick = () => SetSkillLevelDebug(player, selectedSkill, Mathf.Min(100f, selectedSkill.m_level + 20f), ctx)
+                });
+                controls.Items.Add(new ButtonNode("Max (100)")
+                {
+                    OnClick = () => SetSkillLevelDebug(player, selectedSkill, 100f, ctx)
+                });
+                controls.Items.Add(new ButtonNode("Reset (0)")
+                {
+                    OnClick = () => SetSkillLevelDebug(player, selectedSkill, 0f, ctx)
+                });
+                detailScroll.Children.Add(controls);
+            }
             AppendKeystoneRows(detailScroll, player, selectedSkill, ctx);
 
             view.Root = new MasterDetailNode
@@ -387,13 +410,24 @@ namespace VikingSkills.UI
             ctx.RequestRebuild();
         }
 
+        private static void SetSkillLevelDebug(Player player, Skills.Skill skill, float targetLevel, HubViewContext ctx)
+        {
+            if (player == null || skill == null) return;
+            skill.m_level = Mathf.Clamp(targetLevel, 0f, 100f);
+            skill.m_accumulator = 0f;
+            Services.KeystoneStatAdapter.SyncPlayer(player);
+            UIHelper.PlaySfx("sfx_gui_button");
+            ctx.RequestRebuild();
+        }
+
         private static List<Skills.Skill> GetDiscoveredSkills(Player player)
         {
             var skillsManager = player.GetSkills();
             if (skillsManager == null) return new List<Skills.Skill>();
 
+            bool showAll = ModConfig.EnableDebugHubButtons != null && ModConfig.EnableDebugHubButtons.Value;
             return skillsManager.GetSkillList()
-                .Where(s => s.m_level > 0f || s.m_accumulator > 0f)
+                .Where(s => showAll || s.m_level > 0f || s.m_accumulator > 0f)
                 .OrderBy(s => (int)SkillCategory.GetCategory(s.m_info.m_skill))
                 .ThenBy(s => SkillCategory.GetSkillOrder(s.m_info.m_skill))
                 .ThenBy(s => s.m_info.m_skill.ToString(), StringComparer.OrdinalIgnoreCase)
@@ -423,6 +457,12 @@ namespace VikingSkills.UI
 
         private static string GetLocalizedSkillName(Skills.SkillType skillType)
         {
+            string? bodyName = BodySkills.GetDisplayName(skillType);
+            if (!string.IsNullOrEmpty(bodyName))
+            {
+                return bodyName!;
+            }
+
             if (Localization.instance != null)
             {
                 string localized = Localization.instance.Localize("$skill_" + skillType.ToString().ToLowerInvariant());

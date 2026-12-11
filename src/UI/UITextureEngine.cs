@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using VikingLib.UI.Hub;
 
 namespace VikingSkills.UI
 {
@@ -32,11 +33,12 @@ namespace VikingSkills.UI
             if (_initialized) return;
             _initialized = true;
 
-            WhitePixel = CreateWhitePixel();
-            // Seasoned Nordic Timber Panel (Warm peat/wood tone with weathered bronze border)
-            GlassPanel = CreateRoundedGlassPanel(256, 22f, 1.5f, new Color(0.12f, 0.09f, 0.07f, 0.98f), new Color(0.42f, 0.32f, 0.20f, 0.60f));
-            // Seasoned Nordic Timber Card (For skill cards, columns, shelf panels)
-            GlassCard = CreateRoundedGlassPanel(256, 16f, 1.5f, new Color(0.14f, 0.11f, 0.08f, 0.96f), new Color(0.40f, 0.30f, 0.20f, 0.55f));
+            VikingHubTheme.EnsureSpritesInitialized();
+            WhitePixel = VikingHubTheme.WhitePixel;
+            GlassPanel = VikingHubTheme.GlassPanel;
+            GlassCard = VikingHubTheme.GlassCard;
+            HeaderBanner = VikingHubTheme.HeaderBanner;
+
             SoftShadow = CreateSoftShadow(128, 20f, 18f);
             // Norse Forged Bronze Ring
             SocketRing = CreateSocketRing(160, 14f, new Color(0.82f, 0.66f, 0.38f, 0.92f), new Color(0.12f, 0.09f, 0.07f, 0.98f));
@@ -50,19 +52,8 @@ namespace VikingSkills.UI
             NodeDecade = CreateDecadeStarNode(80);
             CircleMask = CreateSolidCircle(128);
             RunicReturnArrow = CreateProceduralRunicReturnArrow(128);
-            // Flush Top Header Banner with Nordic timber gradient and 3px forged bronze bottom trim
-            HeaderBanner = CreateHeaderBanner(256, 128, new Color(0.12f, 0.09f, 0.07f, 0.98f), new Color(0.15f, 0.11f, 0.08f, 0.98f), new Color(0.48f, 0.36f, 0.22f, 0.90f), 3);
             // Sleek Norse Tab Plaque
             TabPlaque = CreateRoundedGlassPanel(128, 6f, 1.2f, new Color(0.18f, 0.13f, 0.10f, 0.92f), new Color(0.40f, 0.30f, 0.20f, 0.50f));
-        }
-
-        private static Sprite CreateWhitePixel()
-        {
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            var px = new[] { Color.white, Color.white, Color.white, Color.white };
-            tex.SetPixels(px);
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f));
         }
 
         /// <summary>
@@ -334,52 +325,6 @@ namespace VikingSkills.UI
                 0,
                 SpriteMeshType.FullRect,
                 new Vector4(b, b, b, b)
-            );
-        }
-
-        /// <summary>
-        /// Creates a 9-sliced header banner sprite with flat/flush edges on top and sides,
-        /// a rich Nordic seasoned timber vertical gradient, and a forged bronze trim border along the bottom edge.
-        /// </summary>
-        private static Sprite CreateHeaderBanner(int width, int height, Color topColor, Color bottomColor, Color bottomBorderColor, int borderWidth)
-        {
-            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            tex.filterMode = FilterMode.Bilinear;
-
-            for (int y = 0; y < height; y++)
-            {
-                Color c;
-                if (y < borderWidth)
-                {
-                    // Bottom forged bronze trim
-                    float edge = (float)y / Mathf.Max(1, borderWidth);
-                    c = Color.Lerp(bottomBorderColor * 0.85f, bottomBorderColor, edge);
-                }
-                else
-                {
-                    // Timber gradient from bottomColor to topColor
-                    float t = (float)(y - borderWidth) / Mathf.Max(1, height - borderWidth - 1);
-                    c = Color.Lerp(bottomColor, topColor, t);
-                }
-
-                for (int x = 0; x < width; x++)
-                {
-                    tex.SetPixel(x, y, c);
-                }
-            }
-
-            tex.Apply();
-
-            // 9-slice: left, bottom, right, top
-            // Left=16, Bottom=borderWidth+4, Right=16, Top=4 (flat flush top!)
-            return Sprite.Create(
-                tex,
-                new Rect(0, 0, width, height),
-                new Vector2(0.5f, 0.5f),
-                100f,
-                0,
-                SpriteMeshType.FullRect,
-                new Vector4(16f, borderWidth + 4f, 16f, 4f)
             );
         }
 

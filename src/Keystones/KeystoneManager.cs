@@ -56,6 +56,12 @@ namespace VikingSkills.Keystones
                 return false;
             }
 
+            if (ModConfig.EnableDebugHubButtons != null && ModConfig.EnableDebugHubButtons.Value)
+            {
+                reason = string.Empty;
+                return true;
+            }
+
             if (ModConfig.EnableHearthsideAttunement == null || !ModConfig.EnableHearthsideAttunement.Value)
             {
                 reason = string.Empty;

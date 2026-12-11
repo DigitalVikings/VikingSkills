@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using BepInEx.Configuration;
+using VikingLib.Configuration;
 using VikingSkills.Data;
 using UnityEngine;
 
@@ -21,19 +21,18 @@ namespace VikingSkills.Configuration
         private const string SectionSkillLoss = "03 - Progression - Skill Loss on Death";
         private const string SectionSkillGain = "04 - Progression - Skill Gain Multipliers";
         private const string SectionHearthside = "05 - Hearthside Attunement";
+        private const string SectionBodySkills = "06 - Body Skills";
 
         private const string LegacySectionGeneral = "1 - General";
         private const string LegacySectionVisualTheme = "2 - Visual Theme";
         private const string LegacySectionSkillLoss = "3 - Progression: Skill Loss on Death";
         private const string LegacySectionSkillGain = "4 - Progression: Skill Gain Multipliers";
 
-        private static readonly PropertyInfo? OrphanedEntriesProp =
-            typeof(ConfigFile).GetProperty("OrphanedEntries", BindingFlags.Instance | BindingFlags.NonPublic);
-
         // 01 - General
         public static ConfigEntry<bool> ModEnabled { get; private set; } = null!;
         public static ConfigEntry<bool> EnableVanillaSkillScaling { get; private set; } = null!;
         public static ConfigEntry<bool> EnableAudioEffects { get; private set; } = null!;
+        public static ConfigEntry<bool> EnableDebugHubButtons { get; private set; } = null!;
 
         // 02 - Visual Theme
         public static ConfigEntry<string> WeaponsColorHex { get; private set; } = null!;
@@ -41,6 +40,7 @@ namespace VikingSkills.Configuration
         public static ConfigEntry<string> MagicColorHex { get; private set; } = null!;
         public static ConfigEntry<string> MobilityColorHex { get; private set; } = null!;
         public static ConfigEntry<string> ResourcesColorHex { get; private set; } = null!;
+        public static ConfigEntry<string> BodyColorHex { get; private set; } = null!;
 
         // 03 - Progression - Skill Loss on Death
         public static ConfigEntry<SkillLossMode> DeathSkillLossMode { get; private set; } = null!;
@@ -55,6 +55,7 @@ namespace VikingSkills.Configuration
         public static ConfigEntry<float> MagicGainMultiplier { get; private set; } = null!;
         public static ConfigEntry<float> MobilityGainMultiplier { get; private set; } = null!;
         public static ConfigEntry<float> ResourcesGainMultiplier { get; private set; } = null!;
+        public static ConfigEntry<float> BodyGainMultiplier { get; private set; } = null!;
 
         // 05 - Hearthside Attunement
         public static ConfigEntry<bool> EnableHearthsideAttunement { get; private set; } = null!;
@@ -65,9 +66,14 @@ namespace VikingSkills.Configuration
         public static ConfigEntry<int> ComfortThresholdLv80 { get; private set; } = null!;
         public static ConfigEntry<int> ComfortThresholdLv100 { get; private set; } = null!;
 
+        // 06 - Body Skills
+        public static ConfigEntry<bool> EnableBodySkillBaselines { get; private set; } = null!;
+        public static ConfigEntry<float> TenacityXpPerDamage { get; private set; } = null!;
+        public static ConfigEntry<float> EnduranceXpPer25Stamina { get; private set; } = null!;
+
         public static void Init(ConfigFile config)
         {
-            var orphaned = OrphanedEntriesProp?.GetValue(config) as Dictionary<ConfigDefinition, string>;
+            var orphaned = ConfigHelper.GetOrphanedEntries(config);
             bool migrated = false;
 
             // 01 - General
@@ -108,6 +114,16 @@ namespace VikingSkills.Configuration
                 legacySection: LegacySectionGeneral,
                 orphaned: orphaned,
                 migrated: ref migrated
+            );
+
+            EnableDebugHubButtons = Bind(
+                config,
+                SectionGeneral,
+                "EnableDebugHubButtons",
+                false,
+                "If true, displays all skills, adds -20/+20/Max/Reset skill level buttons in VikingHub, and bypasses Hearthside Rested/Comfort attunement checks for testing.",
+                order: 70,
+                isAdminOnly: true
             );
 
             // 02 - Visual Theme
@@ -174,6 +190,16 @@ namespace VikingSkills.Configuration
                 legacySection: LegacySectionVisualTheme,
                 orphaned: orphaned,
                 migrated: ref migrated
+            );
+
+            BodyColorHex = Bind(
+                config,
+                SectionVisualTheme,
+                "BodyColor",
+                "#D97757",
+                "Hex color code for Body category columns and rune glow.",
+                order: 20,
+                isAdminOnly: false
             );
 
             // 03 - Progression - Skill Loss on Death
@@ -319,6 +345,17 @@ namespace VikingSkills.Configuration
                 migrated: ref migrated
             );
 
+            BodyGainMultiplier = Bind(
+                config,
+                SectionSkillGain,
+                "BodyGainMultiplier",
+                1.0f,
+                "Multiplier for Body category skill XP gains (Tenacity, Endurance; units: x multiplier, stacks with Global multiplier).",
+                order: 20,
+                new AcceptableValueRange<float>(0.01f, 10f),
+                isAdminOnly: true
+            );
+
             // 05 - Hearthside Attunement
             EnableHearthsideAttunement = Bind(
                 config,
@@ -395,10 +432,40 @@ namespace VikingSkills.Configuration
                 isAdminOnly: true
             );
 
-            if (migrated)
-            {
-                config.Save();
-            }
+            // 06 - Body Skills
+            EnableBodySkillBaselines = Bind(
+                config,
+                SectionBodySkills,
+                "EnableBodySkillBaselines",
+                true,
+                "When true (default), Lv. 0 characters start slightly below vanilla (-5 HP, -10% Stamina Regen, 200 Base Carry Weight) and scale past vanilla via Tenacity and Endurance.",
+                order: 100,
+                isAdminOnly: true
+            );
+
+            TenacityXpPerDamage = Bind(
+                config,
+                SectionBodySkills,
+                "TenacityXpPerDamage",
+                0.075f,
+                "XP factor awarded per 1 point of direct unblocked damage taken and survived.",
+                order: 70,
+                new AcceptableValueRange<float>(0.005f, 1.0f),
+                isAdminOnly: true
+            );
+
+            EnduranceXpPer25Stamina = Bind(
+                config,
+                SectionBodySkills,
+                "EnduranceXpPer25Stamina",
+                0.8f,
+                "XP factor awarded per 25 stamina spent.",
+                order: 60,
+                new AcceptableValueRange<float>(0.1f, 10.0f),
+                isAdminOnly: true
+            );
+
+            ConfigHelper.SaveIfMigrated(config, migrated);
         }
 
         public static int GetRequiredComfort(int milestone)
@@ -422,6 +489,7 @@ namespace VikingSkills.Configuration
                 SkillCategoryType.Magic => MagicColorHex.Value,
                 SkillCategoryType.Mobility => MobilityColorHex.Value,
                 SkillCategoryType.Resources => ResourcesColorHex.Value,
+                SkillCategoryType.Body => BodyColorHex.Value,
                 _ => "#A8DADC"
             };
 
@@ -443,8 +511,7 @@ namespace VikingSkills.Configuration
             AcceptableValueBase? acceptableValues = null,
             bool isAdminOnly = false)
         {
-            bool unused = false;
-            return Bind(config, section, key, defaultValue, description, order, acceptableValues, isAdminOnly, null, null, ref unused);
+            return ConfigHelper.Bind(config, section, key, defaultValue, description, order, acceptableValues, isAdminOnly);
         }
 
         private static ConfigEntry<T> Bind<T>(
@@ -475,41 +542,23 @@ namespace VikingSkills.Configuration
             Dictionary<ConfigDefinition, string>? orphaned,
             ref bool migrated)
         {
-            var newDef = new ConfigDefinition(section, key);
-            bool hadExistingNewEntry = orphaned != null && orphaned.ContainsKey(newDef);
-
-            var tags = new ConfigurationManagerAttributes
+            if (string.IsNullOrEmpty(legacySection))
             {
-                Order = order,
-                Category = section,
-                IsAdminOnly = isAdminOnly
-            };
-            var configDesc = new ConfigDescription(description, acceptableValues, tags);
-            var entry = config.Bind(section, key, defaultValue, configDesc);
-
-            if (!string.IsNullOrEmpty(legacySection) && orphaned != null)
-            {
-                var legacyDef = new ConfigDefinition(legacySection, key);
-                if (orphaned.TryGetValue(legacyDef, out string legacyValue))
-                {
-                    if (!hadExistingNewEntry)
-                    {
-                        try
-                        {
-                            entry.SetSerializedValue(legacyValue);
-                        }
-                        catch (Exception ex)
-                        {
-                            VikingSkillsPlugin.Log?.LogWarning($"[ModConfig] Failed migrating [{legacySection}]/{key} -> [{section}]/{key}: {ex.Message}");
-                        }
-                    }
-
-                    orphaned.Remove(legacyDef);
-                    migrated = true;
-                }
+                return ConfigHelper.Bind(config, section, key, defaultValue, description, order, acceptableValues, isAdminOnly);
             }
 
-            return entry;
+            return ConfigHelper.Bind(
+                config,
+                section,
+                key,
+                defaultValue,
+                description,
+                orphaned,
+                ref migrated,
+                order,
+                acceptableValues,
+                isAdminOnly,
+                legacySection!);
         }
     }
 }

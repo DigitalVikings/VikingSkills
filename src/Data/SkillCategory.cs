@@ -9,7 +9,8 @@ namespace VikingSkills.Data
         Magic = 2,
         Mobility = 3,
         Resources = 4,
-        Custom = 5
+        Body = 5,
+        Custom = 6
     }
 
     public static class SkillCategory
@@ -53,6 +54,8 @@ namespace VikingSkills.Data
                     return SkillCategoryType.Resources;
 
                 default:
+                    if (BodySkills.IsBodySkill(skillType))
+                        return SkillCategoryType.Body;
                     return SkillCategoryType.Custom;
             }
         }
@@ -95,7 +98,9 @@ namespace VikingSkills.Data
                 Skills.SkillType.Cooking => 4,
                 Skills.SkillType.Fishing => 5,
 
-                _ => 99
+                _ => BodySkills.IsTenacity(skillType) ? 0
+                   : BodySkills.IsEndurance(skillType) ? 1
+                   : 99
             };
         }
 
@@ -108,6 +113,7 @@ namespace VikingSkills.Data
                 SkillCategoryType.Magic => "Magic",
                 SkillCategoryType.Mobility => "Mobility",
                 SkillCategoryType.Resources => "Resources",
+                SkillCategoryType.Body => "Body",
                 _ => "Other"
             };
         }
@@ -121,6 +127,7 @@ namespace VikingSkills.Data
                 SkillCategoryType.Magic => new Color(0.61f, 0.36f, 0.90f, 1f),     // Mystic Purple
                 SkillCategoryType.Mobility => new Color(0.95f, 0.65f, 0.25f, 1f),  // Sun Amber
                 SkillCategoryType.Resources => new Color(0.18f, 0.77f, 0.71f, 1f), // Forest Jade
+                SkillCategoryType.Body => new Color(0.85f, 0.47f, 0.34f, 1f),      // Hearth Terracotta
                 _ => new Color(0.70f, 0.75f, 0.80f, 1f)                           // Pale Rune Stone
             };
         }

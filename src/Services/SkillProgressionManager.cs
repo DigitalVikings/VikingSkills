@@ -65,6 +65,7 @@ namespace VikingSkills.Services
                 SkillCategoryType.Magic => ModConfig.MagicGainMultiplier?.Value ?? 1.0f,
                 SkillCategoryType.Mobility => ModConfig.MobilityGainMultiplier?.Value ?? 1.0f,
                 SkillCategoryType.Resources => ModConfig.ResourcesGainMultiplier?.Value ?? 1.0f,
+                SkillCategoryType.Body => ModConfig.BodyGainMultiplier?.Value ?? 1.0f,
                 _ => 1.0f
             };
         }

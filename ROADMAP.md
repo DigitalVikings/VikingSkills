@@ -99,7 +99,7 @@ A structured plan for evolving **VikingSkills** from a panoramic Nordic HUD repl
 ### Phase 5: Iconography & Visual Polish — 🚧 Iconography Complete
 *Objective: Give every keystone a distinct, high-fidelity Nordic visual identity and atmospheric feedback.*
 
-- [x] **Custom Runic Sprites (240 / 240 Complete)**: Every single keystone across all 24 skills has a dedicated 128×128 hand-finished runic icon composited in the canonical Norse border frame.
+- [x] **Custom Runic Sprites (Archived)**: 240 bespoke keystone icons archived under `assets_raw/archive/keystones` to keep the VikingHub distribution lean; `Tenacity` and `Endurance` use vanilla-style skill icons.
 - [x] **Hearthside Attunement Audio & UI Polish**: Diegetic attunement chimes, unbinding sounds, and clear hearth-readiness feedback across the Rune Sanctuary and Skill Tree Drawer.
 - [ ] **StatusEffect Buff Tray Integration**: Surface conditional/timed keystone procs cleanly in the player's top-right buff tray via `VikingLib`.
 - [ ] **Hearthside Attunement Particle VFX**: Optional subtle ember/rune particle burst around the player when attuning at a high-comfort hearth.

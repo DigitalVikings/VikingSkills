@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using VikingLib.Combat;
 using VikingLib.SkillSystem;
@@ -18,6 +19,15 @@ namespace VikingSkills.Services
         public const string OwnerKey = "VikingSkills";
         private static bool _initialized = false;
 
+        private sealed class VanillaBaselines
+        {
+            public float BaseHP;
+            public float MaxCarryWeight;
+            public float StaminaRegen;
+        }
+
+        private static readonly ConditionalWeakTable<Player, VanillaBaselines> _vanillaBaselines = new();
+
         public static void Init()
         {
             if (_initialized) return;
@@ -25,6 +35,14 @@ namespace VikingSkills.Services
 
             // Initialize custom status effects
             VikingSkillsStatusEffects.Init();
+
+            ModConfig.EnableBodySkillBaselines.SettingChanged += (_, _) =>
+            {
+                if (Player.m_localPlayer != null)
+                {
+                    SyncPlayer(Player.m_localPlayer);
+                }
+            };
 
             // 1. Listen for keystone socket changes
             KeystoneManager.OnKeystonesChanged += () =>
@@ -168,6 +186,61 @@ namespace VikingSkills.Services
                                 "Inflicted Crippled (-15% movement speed for 6.0s)", 0.15f);
                         }
                     }
+
+                    if (ctx.Target != null && ctx.Target != player &&
+                        KeystoneManager.HasKeystone(player, "endurance_20_rhythm"))
+                    {
+                        StatusEffectRegistry.Apply(player, VikingSkillsStatusEffects.BattleRhythmId);
+                    }
+                }
+
+                if (ctx.Target is Player victim && victim == Player.m_localPlayer &&
+                    ctx.Attacker != null && ctx.Attacker != victim)
+                {
+                    float dmgTaken = ctx.GetTotalDamage();
+                    if (dmgTaken > 0.01f)
+                    {
+                        if (!Patches.BodySkillXpPatch.WasBlocked(ctx.Hit) && Data.BodySkills.Tenacity != Skills.SkillType.None)
+                        {
+                            victim.RaiseSkill(Data.BodySkills.Tenacity, dmgTaken * ModConfig.TenacityXpPerDamage.Value);
+                        }
+
+                        if (KeystoneManager.HasKeystone(victim, "tenacity_20_shrug"))
+                        {
+                            var seMan = victim.GetSEMan();
+                            if (seMan != null && seMan.HaveStatusEffect(StringExtensionMethods.GetStableHashCode(VikingSkillsStatusEffects.ShrugItOffId)))
+                            {
+                                StatusEffectRegistry.Remove(victim, VikingSkillsStatusEffects.ShrugItOffId);
+                                ProcCooldownManager.TryTrigger(victim, "VS_ShrugItOffLockout", 3.0f);
+                            }
+                            else if (ProcCooldownManager.TryTrigger(victim, "VS_ShrugItOffLockout", 0.1f))
+                            {
+                                float regenPerSec = (dmgTaken * 0.25f) / 10.0f;
+                                StatusEffectRegistry.ApplySlice(victim, VikingSkillsStatusEffects.ShrugItOffId, regenPerSec, 10.0f);
+                            }
+                        }
+
+                        if (KeystoneManager.HasKeystone(victim, "tenacity_40_adren") &&
+                            dmgTaken >= victim.GetMaxHealth() * 0.20f)
+                        {
+                            StatusEffectRegistry.Apply(victim, VikingSkillsStatusEffects.TenacityAdrenalineId);
+                        }
+
+                        if (KeystoneManager.HasKeystone(victim, "tenacity_80_bulwark"))
+                        {
+                            StatusEffectRegistry.Apply(victim, VikingSkillsStatusEffects.BulwarkId);
+                        }
+
+                        if (KeystoneManager.HasKeystone(victim, "tenacity_80_vengeance"))
+                        {
+                            StatusEffectRegistry.Apply(victim, VikingSkillsStatusEffects.VengeanceId);
+                        }
+
+                        if (KeystoneManager.HasKeystone(victim, "endurance_80_breath"))
+                        {
+                            victim.AddStamina(dmgTaken * 0.40f);
+                        }
+                    }
                 }
             });
 
@@ -240,9 +313,34 @@ namespace VikingSkills.Services
             };
         }
 
+        private static void ApplyPlayerBaselines(Player player)
+        {
+            var orig = _vanillaBaselines.GetValue(player, p => new VanillaBaselines
+            {
+                BaseHP = p.m_baseHP,
+                MaxCarryWeight = p.m_maxCarryWeight,
+                StaminaRegen = p.m_staminaRegen
+            });
+
+            if (ModConfig.ModEnabled.Value && ModConfig.EnableBodySkillBaselines.Value)
+            {
+                player.m_baseHP = Mathf.Max(1f, orig.BaseHP - 5f);
+                player.m_maxCarryWeight = Mathf.Max(50f, orig.MaxCarryWeight - 100f);
+                player.m_staminaRegen = orig.StaminaRegen * 0.90f;
+            }
+            else
+            {
+                player.m_baseHP = orig.BaseHP;
+                player.m_maxCarryWeight = orig.MaxCarryWeight;
+                player.m_staminaRegen = orig.StaminaRegen;
+            }
+        }
+
         public static void SyncPlayer(Player player)
         {
-            if (player == null || !ModConfig.ModEnabled.Value) return;
+            if (player == null) return;
+            ApplyPlayerBaselines(player);
+            if (!ModConfig.ModEnabled.Value) return;
 
             var finalModifiers = new List<StatModifier>(64);
             var skills = player.GetSkills();
@@ -251,12 +349,13 @@ namespace VikingSkills.Services
             var skillList = skills.GetSkillList();
             if (skillList == null) return;
 
-            foreach (Skills.SkillType skill in Enum.GetValues(typeof(Skills.SkillType)))
+            foreach (var sd in skillList)
             {
+                if (sd?.m_info == null) continue;
+                Skills.SkillType skill = sd.m_info.m_skill;
                 if (skill is Skills.SkillType.None or Skills.SkillType.All) continue;
-                if (skillList.Find(sd => sd.m_info != null && sd.m_info.m_skill == skill) == null) continue;
 
-                float level = skills.GetSkillLevel(skill);
+                float level = sd.m_level;
                 var activeKeystones = KeystoneManager.GetActiveKeystones(player, skill);
 
                 if (level <= 0.001f && activeKeystones.Count == 0) continue;
@@ -303,6 +402,12 @@ namespace VikingSkills.Services
 
             foreach (var mod in rawModifiers)
             {
+                if (mod.Condition != null)
+                {
+                    outputList.Add(mod);
+                    continue;
+                }
+
                 var key = (mod.StatType, mod.Tier);
                 if (!grouped.TryGetValue(key, out float currentVal))
                 {
@@ -468,6 +573,31 @@ namespace VikingSkills.Services
                 case Skills.SkillType.Crafting:
                     modifiers.Add(StatModifier.Increased(CharacterStatType.ToolStaminaEfficiency, level * 0.0020f, "Minor Runes", null, OwnerKey));
                     modifiers.Add(StatModifier.Increased(CharacterStatType.CraftingYield, level * 0.0010f, "Minor Runes", null, OwnerKey));
+                    break;
+
+                default:
+                    if (Data.BodySkills.IsTenacity(skill))
+                    {
+                        float hpBonus = level * 0.30f;
+                        if (hpBonus > 0.001f)
+                        {
+                            modifiers.Add(new StatModifier(CharacterStatType.MaxHealth, ModifierTier.Flat, hpBonus, "Tenacity", null, OwnerKey));
+                        }
+                    }
+                    else if (Data.BodySkills.IsEndurance(skill))
+                    {
+                        float regenBonus = level * (5f / 1800f);
+                        if (regenBonus > 0.0001f)
+                        {
+                            modifiers.Add(StatModifier.Increased(CharacterStatType.StaminaRegen, regenBonus, "Endurance", null, OwnerKey));
+                        }
+
+                        float carryBonus = level * 1.0f;
+                        if (carryBonus > 0.001f)
+                        {
+                            modifiers.Add(new StatModifier(CharacterStatType.MaxCarryWeight, ModifierTier.Flat, carryBonus, "Endurance", null, OwnerKey));
+                        }
+                    }
                     break;
             }
         }

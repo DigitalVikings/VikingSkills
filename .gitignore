@@ -3,6 +3,9 @@ bin/
 obj/
 dist/
 
+# Raw/archived art assets (keep local only)
+assets_raw/
+
 # Local machine environment configuration
 Environment.props
 

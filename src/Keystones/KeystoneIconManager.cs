@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using UnityEngine;
+using VikingLib.UI;
 
 namespace VikingSkills.Keystones
 {
@@ -162,66 +163,18 @@ namespace VikingSkills.Keystones
                 return cached;
             }
 
-            byte[]? data = null;
+            var sprite = AssetLoader.LoadSpriteFromDiskOrEmbedded(
+                typeof(KeystoneIconManager).Assembly,
+                $"keystones/{relativePath.TrimStart('/', '\\')}",
+                "VikingSkills.assets",
+                pluginFolderName: "VikingSkills");
 
-            // 1. Try file from disk in BepInEx plugins folder or dev folder
-            try
+            if (sprite != null)
             {
-                string pluginDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? "";
-                string diskPath = Path.Combine(pluginDir, "assets", "keystones", relativePath.Replace('/', Path.DirectorySeparatorChar) + ".png");
-                if (File.Exists(diskPath))
-                {
-                    data = File.ReadAllBytes(diskPath);
-                }
-                else
-                {
-                    string currentDir = Directory.GetCurrentDirectory();
-                    string devPath = Path.Combine(currentDir, "assets", "keystones", relativePath.Replace('/', Path.DirectorySeparatorChar) + ".png");
-                    if (File.Exists(devPath))
-                    {
-                        data = File.ReadAllBytes(devPath);
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                // Fall through to embedded resource
+                _spriteCache[relativePath] = sprite;
             }
 
-            // 2. Try embedded manifest resource
-            if (data == null)
-            {
-                try
-                {
-                    var asm = Assembly.GetExecutingAssembly();
-                    string resName = $"VikingSkills.assets.keystones.{relativePath.Replace('/', '.').Replace('\\', '.')}.png";
-                    using var stream = asm.GetManifestResourceStream(resName);
-                    if (stream != null)
-                    {
-                        using var ms = new MemoryStream();
-                        stream.CopyTo(ms);
-                        data = ms.ToArray();
-                    }
-                }
-                catch (Exception)
-                {
-                    // Ignored
-                }
-            }
-
-            if (data != null && data.Length > 0)
-            {
-                var tex = new Texture2D(128, 128, TextureFormat.RGBA32, false);
-                tex.filterMode = FilterMode.Bilinear;
-                if (ImageConversion.LoadImage(tex, data))
-                {
-                    var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
-                    _spriteCache[relativePath] = sprite;
-                    return sprite;
-                }
-            }
-
-            return null;
+            return sprite;
         }
     }
 }

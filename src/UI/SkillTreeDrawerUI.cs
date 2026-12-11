@@ -5,6 +5,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using VikingLib.UI;
 using VikingSkills.Configuration;
 using VikingSkills.Data;
 using VikingSkills.Keystones;

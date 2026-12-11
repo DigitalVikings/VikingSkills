@@ -158,9 +158,7 @@ namespace VikingSkills.Keystones
             Register(KeystoneDefinition.Stat("spear_40_speed", Skills.SkillType.Spears, 40, 0, "Rapid Thrust", "Increases spear attack speed by 8%.", "ᚦ", CharacterStatType.AttackSpeed, 0.08f));
             Register(KeystoneDefinition.Stat("spear_40_ranged", Skills.SkillType.Spears, 40, 1, "Javelin Force", "Increases ranged projectile damage by 6%.", "ᚨ", CharacterStatType.DamageRanged, 0.06f));
 
-            Register(KeystoneDefinition.MultiStat("spear_60_swift", Skills.SkillType.Spears, 60, 0, "Skirmisher", "Increases jog and sprint speed by 8% while wielding a spear.", "ᚱ",
-                (CharacterStatType.JogSpeed, 0.08f, ModifierTier.IncreasedPercent),
-                (CharacterStatType.RunSpeed, 0.08f, ModifierTier.IncreasedPercent)));
+            Register(KeystoneDefinition.Stat("spear_60_swift", Skills.SkillType.Spears, 60, 0, "Skirmisher", "Increases movement speed by 8% while wielding a spear.", "ᚱ", CharacterStatType.JogSpeed, 0.08f));
             Register(KeystoneDefinition.Stat("spear_60_first", Skills.SkillType.Spears, 60, 1, "Viper Strike", "Increases damage by 12% against enemies above 90% health.", "ᚲ", CharacterStatType.DamageFirstStrike, 0.12f));
 
             Register(KeystoneDefinition.MultiStat("spear_80_throw", Skills.SkillType.Spears, 80, 0, "Harpooner", "Increases thrown spear secondary damage by 10% and reduces throw stamina by 15%.", "ᚷ",
@@ -185,10 +183,9 @@ namespace VikingSkills.Keystones
             Register(KeystoneDefinition.MultiStat("knife_60_tempo", Skills.SkillType.Knives, 60, 0, "Flashing Daggers", "Increases attack speed by 6% and melee damage by 4%.", "ᚱ",
                 (CharacterStatType.AttackSpeed, 0.06f, ModifierTier.IncreasedPercent),
                 (CharacterStatType.DamageMelee, 0.04f, ModifierTier.IncreasedPercent)));
-            Register(KeystoneDefinition.MultiStat("knife_60_mobility", Skills.SkillType.Knives, 60, 1, "Shadow Step", "Increases concealment, jog speed, and run speed by 5%.", "ᚲ",
+            Register(KeystoneDefinition.MultiStat("knife_60_mobility", Skills.SkillType.Knives, 60, 1, "Shadow Step", "Increases concealment and movement speed by 5%.", "ᚲ",
                 (CharacterStatType.Concealment, 0.05f, ModifierTier.IncreasedPercent),
-                (CharacterStatType.JogSpeed, 0.05f, ModifierTier.IncreasedPercent),
-                (CharacterStatType.RunSpeed, 0.05f, ModifierTier.IncreasedPercent)));
+                (CharacterStatType.JogSpeed, 0.05f, ModifierTier.IncreasedPercent)));
 
             Register(KeystoneDefinition.Stat("knife_80_bleed", Skills.SkillType.Knives, 80, 0, "Arterial Slice", "Increases slash bleed damage by 12%.", "ᚷ", CharacterStatType.SlashBleedPercent, 0.12f));
             Register(KeystoneDefinition.Stat("knife_80_ambush", Skills.SkillType.Knives, 80, 1, "Predator's Eye", "Increases sneak ambush damage by 12%.", "ᚹ", CharacterStatType.DamageSneak, 0.12f));
@@ -280,9 +277,7 @@ namespace VikingSkills.Keystones
             Register(KeystoneDefinition.Stat("dodge_20_eff", Skills.SkillType.Dodge, 20, 1, "Nimble Form", "Reduces dodge stamina cost by 12%.", "ᚢ", CharacterStatType.DodgeEfficiency, 0.12f));
 
             Register(new KeystoneDefinition("dodge_40_wind", Skills.SkillType.Dodge, 40, 0, "Windrunner", "Dodging an attack grants Windrunner (+15% movement speed for 6s).", "ᚦ"));
-            Register(KeystoneDefinition.MultiStat("dodge_40_speed", Skills.SkillType.Dodge, 40, 1, "Evasive Agility", "Increases jog speed and sprint speed by 8%.", "ᚨ",
-                (CharacterStatType.JogSpeed, 0.08f, ModifierTier.IncreasedPercent),
-                (CharacterStatType.RunSpeed, 0.08f, ModifierTier.IncreasedPercent)));
+            Register(KeystoneDefinition.Stat("dodge_40_speed", Skills.SkillType.Dodge, 40, 1, "Evasive Agility", "Increases movement speed by 8%.", "ᚨ", CharacterStatType.JogSpeed, 0.08f));
 
             Register(KeystoneDefinition.Stat("dodge_60_stam", Skills.SkillType.Dodge, 60, 0, "Adrenaline Recovery", "Restores +10 stamina when taking damage.", "ᚱ", CharacterStatType.StaminaOnDamageTaken, 10f, ModifierTier.Flat));
             Register(KeystoneDefinition.Stat("dodge_60_eff", Skills.SkillType.Dodge, 60, 1, "Fluid Leap", "Reduces dodge stamina cost by 15%.", "ᚲ", CharacterStatType.DodgeEfficiency, 0.15f));
@@ -348,9 +343,7 @@ namespace VikingSkills.Keystones
             Register(KeystoneDefinition.Stat("run_60_delay", Skills.SkillType.Run, 60, 1, "Quick Recovery", "Stamina begins regenerating 15% faster after sprinting.", "ᚲ", CharacterStatType.StaminaRegenDelay, -0.15f, ModifierTier.IncreasedPercent));
 
             Register(KeystoneDefinition.Stat("run_80_eff", Skills.SkillType.Run, 80, 0, "Unstoppable Gale", "Reduces sprint stamina drain by 15%.", "ᚷ", CharacterStatType.SprintEfficiency, 0.15f));
-            Register(KeystoneDefinition.MultiStat("run_80_speed", Skills.SkillType.Run, 80, 1, "Athletic Gait", "Increases jog speed and walk speed by 5%.", "ᚹ",
-                (CharacterStatType.JogSpeed, 0.05f, ModifierTier.IncreasedPercent),
-                (CharacterStatType.WalkSpeed, 0.05f, ModifierTier.IncreasedPercent)));
+            Register(KeystoneDefinition.Stat("run_80_speed", Skills.SkillType.Run, 80, 1, "Athletic Gait", "Increases movement speed by 5%.", "ᚹ", CharacterStatType.JogSpeed, 0.05f));
 
             Register(KeystoneDefinition.MultiStat("run_100_apex", Skills.SkillType.Run, 100, 0, "Apex Strider", "Increases sprint speed by 8% and sprint stamina efficiency by 15%.", "ᚺ",
                 (CharacterStatType.RunSpeed, 0.08f, ModifierTier.IncreasedPercent),
@@ -537,6 +530,75 @@ namespace VikingSkills.Keystones
                 (CharacterStatType.CraftingYield, 0.10f, ModifierTier.IncreasedPercent),
                 (CharacterStatType.DurabilityEfficiency, 0.15f, ModifierTier.IncreasedPercent)));
             Register(KeystoneDefinition.Stat("craft_100_eff", Skills.SkillType.Crafting, 100, 1, "Grand Architect", "Reduces building hammer stamina cost by 10%.", "ᚾ", CharacterStatType.ToolStaminaEfficiency, 0.10f));
+        }
+
+        private static bool _bodyRegistered;
+
+        public static void RegisterBodyKeystones()
+        {
+            if (_bodyRegistered) return;
+            _bodyRegistered = true;
+
+            var tenacity = VikingSkills.Data.BodySkills.Tenacity;
+            if (tenacity != Skills.SkillType.None)
+            {
+                Register(KeystoneDefinition.Stat("tenacity_20_skin", tenacity, 20, 0, "Thick Skin", "Grants +4 flat armor.", "ᚠ", CharacterStatType.BodyArmor, 4f, ModifierTier.Flat));
+                Register(new KeystoneDefinition("tenacity_20_shrug", tenacity, 20, 1, "Shrug It Off", "Recover 25% of damage taken over 10s. Stops immediately if hit again.", "ᚢ"));
+
+                Register(KeystoneDefinition.Stat("tenacity_40_footing", tenacity, 40, 0, "Iron Footing", "Reduces stagger duration by 30%.", "ᚦ", CharacterStatType.StaggerDuration, -0.30f));
+                Register(new KeystoneDefinition("tenacity_40_adren", tenacity, 40, 1, "Blood Rush", "Taking a hit for 20%+ Max HP grants +20% stamina regen and +10% movement speed for 10s (refreshes on hit).", "ᚨ"));
+
+                Register(KeystoneDefinition.MultiStat("tenacity_60_coag", tenacity, 60, 0, "Tempered Flesh", "Reduces Poison and Fire damage taken by 10%.", "ᚱ",
+                    (CharacterStatType.ResistancePoison, 0.90f, ModifierTier.Multiplier),
+                    (CharacterStatType.ResistanceFire, 0.90f, ModifierTier.Multiplier)));
+                Register(new KeystoneDefinition("tenacity_60_wolf", tenacity, 60, 1, "Cornered Wolf", "While below 40% HP, take 12% less physical damage and deal +10% melee damage.", "ᚲ",
+                    (p, owner) => new[]
+                    {
+                        StatModifier.Multiplier(CharacterStatType.ResistancePhysical, 0.88f, "Cornered Wolf", StatConditions.IsBelowHealthPercent(0.40f), owner),
+                        StatModifier.Increased(CharacterStatType.DamageMelee, 0.10f, "Cornered Wolf", StatConditions.IsBelowHealthPercent(0.40f), owner)
+                    }, isSpecialMechanic: true));
+
+                Register(new KeystoneDefinition("tenacity_80_bulwark", tenacity, 80, 0, "Bulwark of the North", "Taking a hit grants +2% physical damage reduction for 20s, stacking up to 4 times (refreshes on hit).", "ᚷ"));
+                Register(new KeystoneDefinition("tenacity_80_vengeance", tenacity, 80, 1, "Vengeance", "Taking a hit empowers your next melee strike within 6s for +15% damage.", "ᚹ"));
+
+                Register(KeystoneDefinition.Stat("tenacity_100_unbreak", tenacity, 100, 0, "Giant's Blood", "Increases Max Health by 5%.", "ᚺ", CharacterStatType.MaxHealth, 0.05f));
+                Register(KeystoneDefinition.Stat("tenacity_100_secondwind", tenacity, 100, 1, "Iron Lungs", "Increases Max Stamina by 5%.", "ᚾ", CharacterStatType.MaxStamina, 0.05f));
+            }
+
+            var endurance = VikingSkills.Data.BodySkills.Endurance;
+            if (endurance != Skills.SkillType.None)
+            {
+                Register(KeystoneDefinition.Stat("endurance_20_mule", endurance, 20, 0, "Strong Back", "Increases carry weight by +40.", "ᚠ", CharacterStatType.MaxCarryWeight, 40f, ModifierTier.Flat));
+                Register(new KeystoneDefinition("endurance_20_rhythm", endurance, 20, 1, "Battle Rhythm", "Dealing damage to an enemy creature grants +10% stamina regen for 10s (refreshes on hit).", "ᚢ"));
+
+                Register(new KeystoneDefinition("endurance_40_breath", endurance, 40, 0, "Deep Breath", "Increases stamina regeneration by 25% while standing still.", "ᚦ",
+                    (p, owner) => new[]
+                    {
+                        StatModifier.Increased(CharacterStatType.StaminaRegen, 0.25f, "Deep Breath", StatConditions.IsStandingStill, owner)
+                    }, isSpecialMechanic: true));
+                Register(KeystoneDefinition.Stat("endurance_40_momentum", endurance, 40, 1, "Momentum", "Restores +10 stamina on kill.", "ᚨ", CharacterStatType.StaminaOnKill, 10f, ModifierTier.Flat));
+
+                Register(new KeystoneDefinition("endurance_60_light", endurance, 60, 0, "Travel Light", "Increases stamina regeneration by 15% while carrying less than 50% max weight.", "ᚱ",
+                    (p, owner) => new[]
+                    {
+                        StatModifier.Increased(CharacterStatType.StaminaRegen, 0.15f, "Travel Light", StatConditions.IsBelowCarryWeightPercent(0.50f), owner)
+                    }, isSpecialMechanic: true));
+                Register(new KeystoneDefinition("endurance_60_strain", endurance, 60, 1, "Dogged Grit", "Take 8% less physical damage while below 50% stamina.", "ᚲ",
+                    (p, owner) => new[]
+                    {
+                        StatModifier.Multiplier(CharacterStatType.ResistancePhysical, 0.92f, "Dogged Grit", StatConditions.IsBelowStaminaPercent(0.50f), owner)
+                    }, isSpecialMechanic: true));
+
+                Register(KeystoneDefinition.MultiStat("endurance_80_march", endurance, 80, 0, "Long March", "Increases sprint, jump, swim, and tool stamina efficiency by 15%.", "ᚷ",
+                    (CharacterStatType.SprintEfficiency, 0.15f, ModifierTier.IncreasedPercent),
+                    (CharacterStatType.JumpEfficiency, 0.15f, ModifierTier.IncreasedPercent),
+                    (CharacterStatType.SwimEfficiency, 0.15f, ModifierTier.IncreasedPercent),
+                    (CharacterStatType.ToolStaminaEfficiency, 0.15f, ModifierTier.IncreasedPercent)));
+                Register(new KeystoneDefinition("endurance_80_breath", endurance, 80, 1, "Blood to Breath", "Taking damage from an enemy creature restores 40% of the damage taken as stamina.", "ᚹ"));
+
+                Register(KeystoneDefinition.Stat("endurance_100_voyager", endurance, 100, 0, "Beast of Burden", "Increases carry weight by +60.", "ᚺ", CharacterStatType.MaxCarryWeight, 60f, ModifierTier.Flat));
+                Register(KeystoneDefinition.Stat("endurance_100_stride", endurance, 100, 1, "Swift Stride", "Increases movement speed by 5%.", "ᚾ", CharacterStatType.JogSpeed, 0.05f));
+            }
         }
 
         private static List<KeystoneDefinition> GenerateFallbackKeystones(Skills.SkillType skillType, int milestone)
