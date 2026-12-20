@@ -1,3 +1,5 @@
+> **Archived & Moved**: Development of **VikingSkills** has moved to the [DigitalVikings-Valheim](https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingSkills) monorepo. This repository is archived for historical reference.
+
 # VikingSkills
 
 **VikingSkills** transforms Valheim's skills interface into a panoramic Nordic **Rune Sanctuary**, replacing shallow passive creep with **240 bespoke Keystone talents** across all **24 skills** and grounding character specialization in **Hearthside Rested Attunement**.
