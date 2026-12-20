@@ -3,6 +3,7 @@ using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using VikingLib.UI.Hub;
+using VikingLib.UI.Tooltip;
 using VikingSkills.Configuration;
 using VikingSkills.UI;
 
@@ -10,8 +11,6 @@ namespace VikingSkills
 {
     [BepInPlugin(ModGuid, ModName, ModVersion)]
     [BepInDependency(Jotunn.Main.ModGuid)]
-    [BepInDependency(Compat.AugaCompat.AugaGuid1, BepInDependency.DependencyFlags.SoftDependency)]
-    [BepInDependency(Compat.AugaCompat.AugaGuid2, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(VikingLib.VikingLibPlugin.ModGuid, BepInDependency.DependencyFlags.HardDependency)]
     public class VikingSkillsPlugin : BaseUnityPlugin
     {
@@ -22,6 +21,7 @@ namespace VikingSkills
         internal static ManualLogSource Log = null!;
         private Harmony _harmony = null!;
         private SkillsHubTab? _skillsHubTab;
+        private SkillsTooltipContributor? _tooltipContributor;
 
         private void Awake()
         {
@@ -53,20 +53,16 @@ namespace VikingSkills
             // Initialize SkillProgressionManager for death penalties and progression curves
             Services.SkillProgressionManager.Init();
 
-            // Register Skills tab into VikingLib's unified VikingHub Character UI
+            // Register Skills tab into VikingLib's unified VikingHub Character UI and tooltip contributor
             _skillsHubTab = new SkillsHubTab();
+            _tooltipContributor = new SkillsTooltipContributor();
+            TooltipDocumentPipeline.RegisterContributor(_tooltipContributor);
             SyncHubTabRegistration();
             ModConfig.ModEnabled.SettingChanged += OnModEnabledChanged;
 
             // Apply Harmony patches
             _harmony = new Harmony(ModGuid);
             _harmony.PatchAll();
-
-            // Initialize Auga compatibility if Auga is present
-            if (Compat.AugaCompat.IsAugaLoaded)
-            {
-                Compat.AugaCompat.Initialize(_harmony);
-            }
 
             Log.LogInfo($"{ModName} v{ModVersion} loaded successfully.");
 
@@ -108,6 +104,11 @@ namespace VikingSkills
                 ModConfig.ModEnabled.SettingChanged -= OnModEnabledChanged;
             }
 
+            if (_tooltipContributor != null)
+            {
+                TooltipDocumentPipeline.UnregisterContributor(_tooltipContributor);
+                _tooltipContributor = null;
+            }
             VikingHubRegistry.UnregisterTab(SkillsHubTab.TabId);
             _harmony?.UnpatchSelf();
         }
